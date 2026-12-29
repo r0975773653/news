@@ -45,7 +45,7 @@ section+section .k{margin-top:26px}
 .al>div:nth-of-type(n+2),.al ol{grid-column:1/-1}
 .al ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 0;font-size:15px}
 .al li{margin:0!important;display:flex;align-items:center}.al li+li::before{content:"";width:7px;height:7px;border:solid #ef4444;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 11px 0 7px}
-.al dl{margin:0;font-size:15px;display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px 0}.al dt{color:#c7c7c7}.al dd{margin:0}
+.al dl{margin:0;font-size:15px;display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px 0}.al dt{color:#c7c7c7}.al dd{margin:0}.al small{display:block;font-size:14px;color:#c7c7c7;margin-top:12px}.al.no{display:block}.al.no h3{margin:0}
 .q{display:inline-flex;align-items:center;gap:4px}.q svg{width:15px;height:15px}
 .top{position:sticky;top:0;background:#0b0b0b;color:#fff;z-index:1}
 .top button{min-height:50px;padding-inline-end:20px;font-weight:500;display:flex;align-items:center;gap:8px}
@@ -106,15 +106,16 @@ const home=$('home'),list=$('list'),tabs=$('tabs'),item=$('item'),gate=$('gate')
 const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/–/g,'\u2060–\u2060'),U=u=>/^https:\/\//.test(u)?E(u):'#';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 let D=null,N=[],raw='',box=null,keys=null,setup=false,cat='全部',y=0,open=null,inside=false,read=[];
-const meta=(n,l)=>`<div class="m"><span>${E(n.date)}</span><span class="${E(n.evidence)}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span><span>影響${E(n.affects)}</span>${!l&&n.alpha&&G[n.alpha.ring]?`<span class="q">${rings(n.alpha.ring)}alpha ${G[n.alpha.ring]}</span>`:''}`;
+const meta=(n,l)=>`<div class="m"><span>${E(n.date)}</span><span class="${E(n.evidence)}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span><span>影響${E(n.affects)}</span>${!l&&n.alpha&&G[n.alpha.ring]?`<span class="q">${rings(n.alpha.ring)}alpha ${G[n.alpha.ring]}</span>`:!l&&n.alpha===null?'<span>alpha 沒有</span>':''}`;
 // 圖片只在看得到時才動，省電
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)));
 const watch=()=>{io.disconnect();document.querySelectorAll('.k,.pic').forEach(e=>io.observe(e))};
 const play=(e,c,ms)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),ms)};
-// alpha 線索：ring 1 中心 … 4 最外圍；沒有 alpha 就不顯示
+// alpha 線索：ring 1 中心 … 4 最外圍；alpha 為 null 顯示「沒有」，沒這欄才不顯示
 const G=['','中心','內圍','外圍','最外圍'];
 const rings=(n,big)=>{const a=-.7,d=n===1?0:[0,0,19,31,43][n];return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">${(big?[12,25,37,48]:[22,46]).map((q,i)=>`<circle cx="50" cy="50" r="${q}" stroke-width="${big?1.2:7}" opacity="${big&&i===n-1?.9:.4}"/>`).join('')}<circle class="dot" cx="${50+d*Math.cos(a)}" cy="${50+d*Math.sin(a)}" r="${big?6:15}" fill="#ef4444" stroke="none"/></svg>`};
-const alpha=a=>a&&G[a.ring]?`<div class="al">${rings(a.ring,1)}<div><h3>alpha 線索 <span>${G[a.ring]}</span></h3><p>${E(a.clue)}</p></div>${a.path?.length?`<ol>${a.path.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`:''}<div><dl>${a.confirm?`<dt>成真</dt><dd>${E(a.confirm)}</dd>`:''}${a.wrong?`<dt>想錯</dt><dd>${E(a.wrong)}</dd>`:''}</dl></div></div>`:'';
+const alpha=a=>a===null?'<div class="al no"><h3>alpha 線索 <span>沒有</span></h3></div>':a&&G[a.ring]?`<div class="al">${rings(a.ring,1)}<div><h3>alpha 線索 <span>${G[a.ring]}</span></h3><p>${E(a.clue)}</p></div>${a.path?.length?`<ol>${a.path.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`:''}<div><dl>${a.confirm?`<dt>成真</dt><dd>${E(a.confirm)}</dd>`:''}${a.wrong?`<dt>想錯</dt><dd>${E(a.wrong)}</dd>`:''}${a.basis?`<dt>依據</dt><dd>${E(a.basis)}</dd>`:''}</dl><small>待查證的假說，不是買賣建議</small></div></div>`:'';
+const link=s=>`<a href="${U(s[1])}" target="_blank" rel="noopener">${E(s[0])}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg></a>`;
 const draw=()=>{
  if(!tabs.children.length)tabs.innerHTML=T.map(t=>`<button>${t}</button>`).join('');
  [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',T[i]===cat));tabs.style.setProperty('--i',T.indexOf(cat));
@@ -132,7 +133,7 @@ const show=j=>{
 <h3>事實</h3><ul>${n.facts.map(x=>`<li>${E(x)}</li>`).join('')}</ul>
 <div class="o"><h3>${n.category==='反方'?'另一面':'反方'}</h3><p>${E(n.counter)}</p></div>
 <h3>接著看</h3><p>${E(n.next)}</p>
-<h3>來源</h3><div class="s">${n.sources.map(s=>`<a href="${U(s[1])}" target="_blank" rel="noopener">${E(s[0])}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg></a>`).join('')}</div></article>`;
+<h3>來源</h3><div class="s">${n.sources.map(link).join('')}</div>${n.alpha?.sources?.length?`<h3>alpha 線索來源</h3><div class="s">${n.alpha.sources.map(link).join('')}</div>`:''}</article>`;
  home.hidden=true;item.hidden=false;watch();scrollTo(0,0);item.querySelector('h1').focus({preventScroll:true})};
 const route=()=>{if(!D)return;const m=location.hash.match(/^#(.+)-(\d+)$/),j=m&&m[1]===D.edition?m[2]-1:-1;show(N[j]?j:null)};
 const start=d=>{
