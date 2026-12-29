@@ -106,7 +106,7 @@ nav .w::after{transition:transform .28s cubic-bezier(.3,.8,.3,1)}
 // 內容在 data.json；由 build.py 產生，可為明文或加密。本檔平常不用改。
 // 加密：內容用 keys.json 的公鑰加密，私鑰以密碼包住（PBKDF2 31 萬次＋AES-GCM），只在瀏覽器解開。
 // data.json 和 keys.json 都不存在時，顯示設定密碼畫面，產生 keys.json 的內容。
-const L={A:'官方原文',B:'研調、券商、具名報導',C:'傳聞、個人觀點'},T=['宏觀','產業','公司','反方'],$=i=>document.getElementById(i);
+const L={A:'官方原文',B:'研調、券商、具名報導','C+':'本人談專業，待證實',C:'傳聞、個人觀點'},T=['宏觀','產業','公司','反方'],$=i=>document.getElementById(i);
 const P={宏觀:'macro',產業:'industry',公司:'company',反方:'counter'},ban=k=>`<h2 class="k" style="--p:url(${P[k]}.webp)">${k}</h2>`;
 const home=$('home'),list=$('list'),tabs=$('tabs'),item=$('item'),gate=$('gate'),fail=$('fail');
 const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/–/g,'\u2060–\u2060'),U=u=>/^https:\/\//.test(u)?E(u):'#';
@@ -118,7 +118,7 @@ const visit=()=>{const x=Date.now(),v=x-st.t>18e5;if(v){st.base=st.shown;now.cle
 const mark=n=>!st.base?'':!(n.id in st.base)?'新':n.rev>st.base[n.id]?'有變化':'',isRead=n=>st.read[n.id]>=n.rev;
 const hot=k=>N.filter(n=>n.category===k&&mark(n)&&!isRead(n)).length;
 const tag=n=>mark(n)&&`<span class="n">${mark(n)}</span>`;
-const meta=(n,l)=>`<div class="m">${tag(n)}<span>${E(n.date)}</span><span class="${E(n.evidence)}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span><span>影響${E(n.affects)}</span>${!l&&n.alpha&&G[n.alpha.ring]?`<span class="q">${rings(n.alpha.ring)}alpha ${G[n.alpha.ring]}</span>`:!l&&n.alpha===null?'<span>alpha 沒有</span>':''}`;
+const meta=(n,l)=>`<div class="m">${tag(n)}<span>${E(n.date)}</span><span class="${E(n.evidence[0])}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span><span>影響${E(n.affects)}</span>${!l&&n.alpha&&G[n.alpha.ring]?`<span class="q">${rings(n.alpha.ring)}alpha ${G[n.alpha.ring]}</span>`:!l&&n.alpha===null?'<span>alpha 沒有</span>':''}`;
 // 圖片只在看得到時才動，省電
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)));
 const watch=()=>{io.disconnect();document.querySelectorAll('.k,.pic').forEach(e=>io.observe(e))};
