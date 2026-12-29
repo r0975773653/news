@@ -13,8 +13,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:-3px}
 .w{max-width:680px;margin:auto;padding-inline:16px}
 header{background:#0b0b0b;color:#fff}
-.pic{position:relative;height:222px;padding-top:14px;background:linear-gradient(90deg,#0b0b0b 20%,#0b0b0b00 50%),url(cover.webp) right bottom/auto 166px no-repeat}
-.pic::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(#0b0b0b00,#0b0b0b)}
+.pic{position:relative;height:222px;padding-top:14px;overflow:hidden;isolation:isolate}
+.pic::before{content:"";position:absolute;z-index:-2;right:0;bottom:0;height:166px;aspect-ratio:16/9;background:linear-gradient(90deg,#0b0b0b,#0b0b0b00 45%),url(cover.webp) center/cover;transform-origin:80% 70%}
+.pic::after{content:"";position:absolute;inset:auto 0 0;height:44px;z-index:-1;background:linear-gradient(#0b0b0b00,#0b0b0b)}
 .d{font-size:14px;color:#c7c7c7}
 h1{font:900 clamp(27px,7.6vw,38px)/1.24 "Noto Serif TC",serif;margin:2px 0 0;text-shadow:0 1px 10px #000}
 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:14px;line-height:1.4;padding-block:4px 16px}
@@ -23,11 +24,14 @@ h1{font:900 clamp(27px,7.6vw,38px)/1.24 "Noto Serif TC",serif;margin:2px 0 0;tex
 .v i{display:block;background:linear-gradient(#8a8a8a,#5a5a5f);margin-top:2px}.v div+div i{background:linear-gradient(#ef4444,#b3151c)}
 .y{display:grid;grid-template-columns:1fr 1fr;gap:4px;text-align:center;padding-top:3px}
 nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
-nav .w{display:flex}
-nav button{flex:1;min-height:50px;border-bottom:3px solid transparent;color:var(--mut);font-size:16px}
-nav button[aria-pressed=true]{color:var(--a);border-color:var(--a);font-weight:700}
+nav .w{display:flex;position:relative}
+nav .w::after{content:"";position:absolute;left:16px;bottom:-1px;height:3px;width:calc((100% - 32px)/5);background:var(--a);transform:translateX(calc(var(--i,0)*100%))}
+nav button{flex:1;min-height:50px;color:var(--mut);font-size:16px}
+nav button[aria-pressed=true]{color:var(--a);font-weight:700}
 #list{padding-bottom:48px;min-height:100vh}
-.k{height:112px;margin:0 -16px;padding:0 16px;display:flex;align-items:center;color:#fff;font:900 28px/1 "Noto Serif TC",serif;background:#0b0b0b right 48%/max(100%,460px) no-repeat}
+.k{height:112px;margin:0 -16px;padding:0 16px;display:flex;align-items:center;color:#fff;font:900 28px/1 "Noto Serif TC",serif;background:#0b0b0b;position:relative;overflow:hidden;isolation:isolate}
+.k::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--p) right 48%/max(100%,460px) no-repeat;transform-origin:75% 50%}
+.k::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b0b0b 12%,#0b0b0b00 55%)}
 section+section .k{margin-top:26px}
 #list button{display:block;width:100%;text-align:start;padding:16px 0 18px;border-bottom:1px solid var(--line)}
 #list button:last-child{border:0}
@@ -56,7 +60,23 @@ article p,ul{margin:0}ul{padding-left:1.15em}li+li{margin-top:8px}li::marker{col
 #msg,#cm{min-height:28px;margin:10px 0 0;text-shadow:0 0 8px #000}
 #code{width:100%;height:120px;font:14px/1.5 monospace;padding:12px;border:0;border-radius:0;background:#fff;color:#121212}
 #fail{padding-block:30vh;text-align:center}#fail button{min-height:48px;padding-inline:24px;margin-top:12px;background:#c4181f;color:#fff}
-@media(prefers-reduced-motion:no-preference){#item article{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateX(16px)}}}
+@media(prefers-reduced-motion:no-preference){
+.pic::before,.k::before{animation:drift 9s ease-in-out infinite alternate paused;will-change:transform}
+.on::before{animation-play-state:running}
+.first .v i{transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) backwards}.first .v div+div i{animation-delay:.25s}
+.first h1,.first .d{animation:up .6s ease-out backwards}.first h1{animation-delay:.08s}
+.first #list section{animation:up .6s .3s ease-out backwards}
+.swap section{animation:up .3s ease-out}
+.fade{animation:fade .25s ease-out}
+nav .w::after{transition:transform .28s cubic-bezier(.3,.8,.3,1)}
+#list button,.s a{transition:transform .15s,background .15s}#list button:active,.s a:active{transform:scale(.98)}
+#item article{animation:in .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes drift{to{transform:scale(1.1) translateX(-2%)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes in{from{opacity:0;transform:translateX(28px)}}
+}
 </style></head><body>
 <form id="gate" hidden><div class="w"><h1>每日精選</h1><label for="pw">密碼</label><input id="pw" type="password" autocomplete="current-password" required><div id="two" hidden><label for="pw2" style="margin-top:14px">再輸入一次</label><input id="pw2" type="password" autocomplete="new-password"></div><button id="go">開啟</button><p id="msg" role="status"></p></div></form>
 <div id="done" hidden><div class="w"><h1>複製後貼到 Claude</h1><textarea id="code" readonly aria-label="設定碼"></textarea><button id="copy">複製</button><p id="cm" role="status"></p></div></div>
@@ -72,21 +92,26 @@ article p,ul{margin:0}ul{padding-left:1.15em}li+li{margin-top:8px}li::marker{col
 // 加密：內容用 keys.json 的公鑰加密，私鑰以密碼包住（PBKDF2 31 萬次＋AES-GCM），只在瀏覽器解開。
 // data.json 和 keys.json 都不存在時，顯示設定密碼畫面，產生 keys.json 的內容。
 const L={A:'官方原文',B:'研調、券商、具名報導',C:'傳聞、個人觀點'},T=['全部','宏觀','產業','公司','反方'],$=i=>document.getElementById(i);
-const P={宏觀:'macro',產業:'industry',公司:'company',反方:'counter'},ban=k=>`<h2 class="k" style="background-image:linear-gradient(90deg,#0b0b0b 12%,#0b0b0b00 55%),url(${P[k]}.webp)">${k}</h2>`;
+const P={宏觀:'macro',產業:'industry',公司:'company',反方:'counter'},ban=k=>`<h2 class="k" style="--p:url(${P[k]}.webp)">${k}</h2>`;
 const home=$('home'),list=$('list'),tabs=$('tabs'),item=$('item'),gate=$('gate'),fail=$('fail');
 const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/–/g,'\u2060–\u2060'),U=u=>/^https:\/\//.test(u)?E(u):'#';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 let D=null,N=[],raw='',box=null,keys=null,setup=false,cat='全部',y=0,open=null,inside=false,read=[];
 const meta=(n,l)=>`<div class="m"><span>${E(n.date)}</span><span class="${E(n.evidence)}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span><span>影響${E(n.affects)}</span>`;
+// 圖片只在看得到時才動，省電
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)));
+const watch=()=>{io.disconnect();document.querySelectorAll('.k,.pic').forEach(e=>io.observe(e))};
+const play=(e,c,ms)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),ms)};
 const draw=()=>{
- tabs.innerHTML=T.map(t=>`<button aria-pressed="${t===cat}">${t}</button>`).join('');
- list.innerHTML=T.slice(1).filter(k=>(cat==='全部'||k===cat)&&N.some(n=>n.category===k)).map(k=>`<section>${ban(k)}${N.map((n,j)=>n.category===k?`<button data-j="${j}" class="${read.includes(j)?'r':''}">${meta(n)}${read.includes(j)?'<span>已讀</span>':''}</div><div class="t">${E(n.title)}</div></button>`:'').join('')}</section>`).join('')};
+ if(!tabs.children.length)tabs.innerHTML=T.map(t=>`<button>${t}</button>`).join('');
+ [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',T[i]===cat));tabs.style.setProperty('--i',T.indexOf(cat));
+ list.innerHTML=T.slice(1).filter(k=>(cat==='全部'||k===cat)&&N.some(n=>n.category===k)).map(k=>`<section>${ban(k)}${N.map((n,j)=>n.category===k?`<button data-j="${j}" class="${read.includes(j)?'r':''}">${meta(n)}${read.includes(j)?'<span>已讀</span>':''}</div><div class="t">${E(n.title)}</div></button>`:'').join('')}</section>`).join('');watch()};
 const head=()=>{$('head').innerHTML=`<div class="w pic"><div class="d">${E(D.date)}</div><h1>${D.headline.map(E).join('<br>')}</h1></div><div class="w"><div class="g">${(D.charts||[]).map(c=>{const m=Math.max(...c.bars.map(b=>b[2]))||1;return `<div><div class="v">${c.bars.map(b=>`<div>${E(b[1])}<i style="height:${Math.round(44*b[2]/m)}px"></i></div>`).join('')}</div><div class="y">${c.bars.map(b=>`<span>${E(b[0])}</span>`).join('')}</div><b>${E(c.name)}</b><span>${E(c.note)}</span></div>`}).join('')}</div></div>`};
 const show=j=>{
  if(j===open)return;
  if(open===null)y=scrollY;
  open=j;
- if(j===null){item.hidden=true;home.hidden=false;draw();scrollTo(0,y);return}
+ if(j===null){item.hidden=true;home.hidden=false;draw();scrollTo(0,y);play(home,'fade',300);return}
  const n=N[j];
  if(!read.includes(j)){read.push(j);ls('read-'+D.edition,JSON.stringify(read))}
  item.innerHTML=`<div class="top"><div class="w"><button id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>返回</button></div></div>
@@ -95,13 +120,13 @@ const show=j=>{
 <div class="o"><h3>${n.category==='反方'?'另一面':'反方'}</h3><p>${E(n.counter)}</p></div>
 <h3>接著看</h3><p>${E(n.next)}</p>
 <h3>來源</h3><div class="s">${n.sources.map(s=>`<a href="${U(s[1])}" target="_blank" rel="noopener">${E(s[0])}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg></a>`).join('')}</div></article>`;
- home.hidden=true;item.hidden=false;scrollTo(0,0);item.querySelector('h1').focus({preventScroll:true})};
+ home.hidden=true;item.hidden=false;watch();scrollTo(0,0);item.querySelector('h1').focus({preventScroll:true})};
 const route=()=>{if(!D)return;const m=location.hash.match(/^#(.+)-(\d+)$/),j=m&&m[1]===D.edition?m[2]-1:-1;show(N[j]?j:null)};
 const start=d=>{
  const fresh=!D||D.edition!==d.edition;D=d;N=d.items;gate.hidden=fail.hidden=$('done').hidden=true;
  if(fresh){try{read=JSON.parse(ls('read-'+d.edition))||[]}catch{read=[]}cat='全部';y=0}
  head();draw();if(fresh||open===null){open=null;item.hidden=true;home.hidden=false}
- if(fresh){scrollTo(0,0);route()}};
+ if(fresh){scrollTo(0,0);play(home,'first',1600);route()}};
 const B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const S=b=>{let t='';for(const x of new Uint8Array(b))t+=String.fromCharCode(x);return btoa(t)},C=crypto.subtle,RSA={name:'RSA-OAEP',hash:'SHA-256'};
 const wrap=async(pw,salt,iter)=>C.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},await C.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -136,7 +161,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 $('retry').addEventListener('click',load);
 list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;inside=true;show(j);location.hash=D.edition+'-'+(j+1)});
 item.addEventListener('click',e=>{if(!e.target.closest('#back'))return;show(null);if(inside){inside=false;history.back()}else location.replace('#all')});
-tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;draw();const p=$('head').offsetHeight;if(scrollY>p)scrollTo(0,p)});
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;draw();play(list,'swap',400);const p=$('head').offsetHeight;if(scrollY>p)scrollTo(0,p)});
 addEventListener('hashchange',route);
 // 從主畫面切回來時，自動換成最新一期
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
