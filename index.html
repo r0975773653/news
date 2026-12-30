@@ -25,7 +25,7 @@ h1{font:900 clamp(27px,7.6vw,38px)/1.24 "Noto Serif TC",serif;margin:2px 0 0;tex
 .y{display:grid;grid-template-columns:1fr 1fr;gap:4px;text-align:center;padding-top:3px}
 nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
 nav .w{display:flex;position:relative}
-nav .w::after{content:"";position:absolute;left:16px;bottom:-1px;height:3px;width:calc((100% - 32px)/5);background:var(--a);transform:translateX(calc(var(--i,0)*100%))}
+nav .w::after{content:"";position:absolute;left:16px;bottom:-1px;height:3px;width:calc((100% - 32px)/6);background:var(--a);transform:translateX(calc(var(--i,0)*100%))}
 nav button{flex:1;min-height:50px;color:var(--mut);font-size:16px}
 nav button[aria-pressed=true]{color:var(--a);font-weight:700}
 #list{padding-bottom:48px;min-height:100vh}
@@ -47,7 +47,10 @@ section+section .k{margin-top:26px}
 .al li{margin:0!important;display:flex;align-items:center}.al li+li::before{content:"";width:7px;height:7px;border:solid #ef4444;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 11px 0 7px}
 .al dl{margin:0;font-size:15px;display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px 0}.al dt{color:#c7c7c7}.al dd{margin:0}.al small{display:block;font-size:14px;color:#c7c7c7;margin-top:12px}.al.no{display:block}.al.no h3{margin:0}
 .q{display:inline-flex;align-items:center;gap:4px}.q svg{width:15px;height:15px}
-nav i{font-style:normal;font-size:14px;font-weight:700;line-height:20px;min-width:20px;padding:0 5px;margin-inline-start:5px;display:inline-block;border-radius:10px;background:#c4181f;color:#fff}
+nav i{font-style:normal;font-size:14px;font-weight:700;line-height:20px;min-width:20px;padding:0 4px;position:absolute;top:1px;left:calc(50% + 9px);border-radius:10px;background:#c4181f;color:#fff}
+nav button{position:relative;padding-top:6px}
+.fs h3{margin:22px 0 2px}
+.fl{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.5}.fl time{font-size:15px;line-height:1.7;color:var(--mut);font-variant-numeric:tabular-nums}.fl .m{margin-top:2px}.fl:active{background:var(--soft)}
 .n{background:#c4181f;color:#fff;font-weight:700;padding:0 7px}
 .c{font-size:16px;color:var(--a);margin:4px 0 0}#item .c{margin:0 0 10px}
 .st{display:inline-block;margin:12px 0 0;padding:3px 10px;font-weight:700;font-size:16px;background:#c4181f}.st.w1{background:#3a3a3a}
@@ -109,18 +112,19 @@ nav .w::after{transition:transform .28s cubic-bezier(.3,.8,.3,1)}
 // 內容在 data.json；由 build.py 產生，可為明文或加密。本檔平常不用改。
 // 加密：內容用 keys.json 的公鑰加密，私鑰以密碼包住（PBKDF2 31 萬次＋AES-GCM），只在瀏覽器解開。
 // data.json 和 keys.json 都不存在時，顯示設定密碼畫面，產生 keys.json 的內容。
-const L={A:'官方原文',B:'研調、券商、具名報導','C+':'本人談專業，待證實',C:'傳聞、個人觀點'},T=['宏觀','產業','公司','反方','通路'],$=i=>document.getElementById(i);
+const L={A:'官方原文',B:'研調、券商、具名報導','C+':'本人談專業，待證實',C:'傳聞、個人觀點'},T=['宏觀','產業','公司','反方','快訊','通路'],$=i=>document.getElementById(i);
 const P={宏觀:'macro',產業:'industry',公司:'company',反方:'counter',通路:'channels'},ban=k=>`<h2 class="k ${P[k]}" style="--p:url(${P[k]}.webp)">${k}</h2>`;
 const home=$('home'),list=$('list'),tabs=$('tabs'),item=$('item'),gate=$('gate'),fail=$('fail');
 const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/–/g,'\u2060–\u2060'),U=u=>/^https:\/\//.test(u)?E(u):'#';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
-let D=null,N=[],M=[],raw='',box=null,keys=null,setup=false,cat=T[0],y=0,open=null,inside=false;
+let D=null,N=[],M=[],F=[],raw='',box=null,keys=null,setup=false,cat=T[0],y=0,open=null,inside=false;
 // 已讀與「新」：跟著每則的 id＋rev。base 是上次來看時的內容；離開超過 30 分鐘再回來，算新的一次
 const st={read:{},base:null,shown:null,t:0,...(()=>{try{return JSON.parse(ls('seen'))}catch{}})()},save=()=>ls('seen',JSON.stringify(st)),now=new Set();
 const visit=()=>{const x=Date.now(),v=x-st.t>18e5;if(v){st.base=st.shown;now.clear()}st.t=x;save();return v};
+// 通路 ch-、快訊 fl-：第一次出現時不整批標「新」
 const isCh=n=>n.id.startsWith('ch-');
-const mark=n=>!st.base||isCh(n)&&!Object.keys(st.base).some(i=>i.startsWith('ch-'))?'':!(n.id in st.base)?'新':n.rev>st.base[n.id]?'有變化':'',isRead=n=>st.read[n.id]>=n.rev;
-const hot=k=>N.concat(M).filter(n=>n.category===k&&mark(n)&&!isRead(n)).length;
+const mark=n=>!st.base||/^(ch|fl)-/.test(n.id)&&!Object.keys(st.base).some(i=>i.startsWith(n.id.slice(0,3)))?'':!(n.id in st.base)?'新':n.rev>st.base[n.id]?'有變化':'',isRead=n=>st.read[n.id]>=n.rev;
+const hot=k=>N.concat(M,F).filter(n=>n.category===k&&mark(n)&&!isRead(n)).length;
 const tag=n=>mark(n)&&`<span class="n">${mark(n)}</span>`;
 const meta=(n,l)=>`<div class="m">${tag(n)}<span>${E(n.date)}</span><span class="${E(n.evidence[0])}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span><span>影響${E(n.affects)}</span>${!l&&n.alpha&&G[n.alpha.ring]?`<span class="q">${rings(n.alpha.ring)}alpha ${G[n.alpha.ring]}</span>`:!l&&n.alpha===null?'<span>alpha 沒有</span>':''}`;
 // 圖片只在看得到時才動，省電
@@ -132,15 +136,21 @@ const G=['','中心','內圍','外圍','最外圍'];
 const rings=(n,big)=>{const a=-.7,d=n===1?0:[0,0,19,31,43][n];return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">${(big?[12,25,37,48]:[22,46]).map((q,i)=>`<circle cx="50" cy="50" r="${q}" stroke-width="${big?1.2:7}" opacity="${big&&i===n-1?.9:.4}"/>`).join('')}<circle class="dot" cx="${50+d*Math.cos(a)}" cy="${50+d*Math.sin(a)}" r="${big?6:15}" fill="#ef4444" stroke="none"/></svg>`};
 const alpha=a=>a===null?'<div class="al no"><h3>alpha 線索 <span>沒有</span></h3></div>':a&&G[a.ring]?`<div class="al">${rings(a.ring,1)}<div><h3>alpha 線索 <span>${G[a.ring]}</span></h3><p>${E(a.clue)}</p></div>${a.path?.length?`<ol>${a.path.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`:''}<div><dl>${a.confirm?`<dt>成真</dt><dd>${E(a.confirm)}</dd>`:''}${a.wrong?`<dt>想錯</dt><dd>${E(a.wrong)}</dd>`:''}${a.basis?`<dt>依據</dt><dd>${E(a.basis)}</dd>`:''}</dl><small>待查證的假說，不是買賣建議</small></div></div>`:'';
 const link=s=>`<a href="${U(s[1])}" target="_blank" rel="noopener">${E(s[0])}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg></a>`;
+const day=t=>new Date(t).toLocaleDateString('sv',{timeZone:'Asia/Taipei'});
+// 快訊：每則一行，點了直接開來源；看過這個分頁就算已讀
+const flash=()=>{let p='';return F.map(n=>{const d=day(n.time),h=d!==p?`<h3>${+d.slice(5,7)}/${+d.slice(8)}</h3>`:'';p=d;
+ return h+`<a class="fl" href="${U(n.source[1])}" target="_blank" rel="noopener"><time>${n.time.length>10?new Date(n.time).toLocaleTimeString('sv',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}):''}</time><div>${E(n.text)}<div class="m">${tag(n)}<span>影響${E(n.affects)}</span><span class="${E(n.evidence[0])}">證據 ${E(n.evidence)}</span><span>${E(n.source[0])}</span></div></div></a>`}).join('')||'<p class="none">沒有</p>'};
 const draw=()=>{
+ if(cat==='快訊'){F.forEach(n=>st.read[n.id]=1);save()}
  tabs.innerHTML=tabs.innerHTML||T.map(()=>'<button></button>').join('');
  [...tabs.children].forEach((b,i)=>{const h=hot(T[i]);b.setAttribute('aria-pressed',T[i]===cat);b.innerHTML=T[i]+(h?`<i aria-label="${h} 則新的">${h}</i>`:'')});tabs.style.setProperty('--i',T.indexOf(cat));
+ if(cat==='快訊'){list.innerHTML=`<section class="fs">${flash()}</section>`;return watch()}
  if(cat==='通路'){list.innerHTML=ban(cat)+(['你自己看','Claude 代看'].map(b=>M.some(n=>n.by===b)?`<section class="ch"><h3>${b}</h3>${M.filter(n=>n.by===b).map(n=>`<button data-id="${E(n.id)}"><div class="m">${tag(n)}<b>${E(n.name)}</b>${n.ask?`<span class="n">等你：${E(n.ask)}</span>`:''}</div><div class="t">${E(n.line)}</div></button>`).join('')}</section>`:'').join('')||'<p class="none">沒有</p>');return watch()}
  const a=N.filter(n=>n.category===cat).sort((p,q)=>!!mark(q)-!!mark(p));
  list.innerHTML=`<section>${ban(cat)}${a.map(n=>{const o=isRead(n),z=o&&!mark(n)&&!now.has(n.id);return `<button data-id="${E(n.id)}" class="${o?'r':''}${z?' z':''}">${z?'':meta(n)+(o?'<span>已讀</span>':'')+'</div>'}<div class="t">${E(n.title)}</div>${mark(n)==='有變化'&&n.changed?`<div class="c">${E(n.changed)}</div>`:''}</button>`}).join('')||'<p class="none">沒有</p>'}</section>`;watch()};
 const when=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(D.updated)).map(x=>[x.type,x.value]));return `${p.month}/${p.day} ${p.hour}:${p.minute}`};
-const status=()=>{const h=Math.floor((Date.now()-new Date(D.updated))/36e5),c=k=>N.filter(n=>mark(n)===k).length,a=c('新'),b=c('有變化');
- return h>=12?`<p class="st w1">已 ${h} 小時沒更新</p>`:!st.base?'':a||b?`<p class="st">${[a&&`新增 ${a}`,b&&`有變化 ${b}`].filter(Boolean).join('　')}</p>`:'<p class="st w1">沒有新變化</p>'};
+const status=()=>{const h=Math.floor((Date.now()-new Date(D.updated))/36e5),c=(k,A=N)=>A.filter(n=>mark(n)===k).length,a=c('新'),b=c('有變化'),f=c('新',F);
+ return h>=12?`<p class="st w1">已 ${h} 小時沒更新</p>`:!st.base?'':a||b||f?`<p class="st">${[a&&`新增 ${a}`,b&&`有變化 ${b}`,f&&`快訊 ${f}`].filter(Boolean).join('　')}</p>`:'<p class="st w1">沒有新變化</p>'};
 const head=()=>{$('head').innerHTML=`<div class="w pic"><div class="d">${when()} 更新</div><h1>${D.headline.map(E).join('<br>')}</h1>${status()}</div><div class="w"><div class="g">${(D.charts||[]).map(c=>{const m=Math.max(...c.bars.map(b=>b[2]))||1;return `<div><div class="v">${c.bars.map(b=>`<div>${E(b[1])}<i style="height:${Math.round(44*b[2]/m)}px"></i></div>`).join('')}</div><div class="y">${c.bars.map(b=>`<span>${E(b[0])}</span>`).join('')}</div><b>${E(c.name)}</b><span>${E(c.note)}</span></div>`}).join('')}</div></div>`};
 const row=(k,v)=>v?`<dt>${k}</dt><dd>${E(v)}</dd>`:'';
 const chan=n=>`<article class="w">${ban('通路')}<div class="m">${tag(n)}<span>${E(n.by)}</span></div><h1 tabindex="-1">${E(n.name)}</h1>${mark(n)==='有變化'&&n.changed?`<p class="c">${E(n.changed)}</p>`:''}<p class="i">${E(n.line)}</p>${n.ask?`<p class="st">等你：${E(n.ask)}</p>`:''}
@@ -163,8 +173,9 @@ const has=j=>N.concat(M).some(n=>n.id===j);
 const route=()=>{if(!D)return;const j=decodeURIComponent(location.hash.slice(1));if(has(j)&&open===null)cat=N.concat(M).find(n=>n.id===j).category;show(has(j)?j:null)};
 // v：新的一次來看，落在第一個有新內容的分類；否則留在原位
 const start=(d,v)=>{
- const first=!D;D=d;N=d.items;M=(d.channels?.items||[]).map(n=>({...n,category:'通路'}));gate.hidden=fail.hidden=$('done').hidden=true;
- st.shown=Object.fromEntries(N.concat(M).map(n=>[n.id,n.rev]));save();
+ const first=!D;D=d;N=d.items;M=(d.channels?.items||[]).map(n=>({...n,category:'通路'}));F=(d.flash||[]).map(n=>({...n,id:'fl-'+n.id,rev:1,category:'快訊'})).sort((p,q)=>new Date(q.time)-new Date(p.time));
+ for(const i in st.read)if(i.startsWith('fl-')&&!F.some(n=>n.id===i))delete st.read[i];gate.hidden=fail.hidden=$('done').hidden=true;
+ st.shown=Object.fromEntries(N.concat(M,F).map(n=>[n.id,n.rev]));save();
  if(open!==null&&has(open))return;
  if(first||v){cat=T.slice(0,4).find(hot)||(first?T.find(k=>N.some(n=>n.category===k)):cat)||T[0];y=0}
  open=null;item.hidden=true;home.hidden=false;head();draw();
