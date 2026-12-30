@@ -51,6 +51,8 @@ nav i{font-style:normal;font-size:14px;font-weight:700;line-height:20px;min-widt
 nav button{position:relative;padding-top:6px}
 .fs h3{margin:22px 0 2px}
 .fl{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.5}.fl time{font-size:15px;line-height:1.7;color:var(--mut);font-variant-numeric:tabular-nums}.fl .m{margin-top:2px}.fl:active{background:var(--soft)}
+.hs{font-size:14px;color:var(--mut);margin:0}
+summary{display:flex;align-items:center;gap:8px;min-height:54px;border-bottom:1px solid var(--line);cursor:pointer;list-style:none;font-size:18px;-webkit-tap-highlight-color:transparent}summary::-webkit-details-marker{display:none}summary span{color:var(--mut);font-size:16px;margin-inline-start:auto;font-variant-numeric:tabular-nums}summary svg{width:18px;height:18px;color:var(--a)}details[open]>summary{position:sticky;top:51px;background:var(--bg)}details[open]>summary svg{transform:rotate(180deg)}summary:focus-visible{outline:3px solid var(--a);outline-offset:-3px}
 .n{background:#c4181f;color:#fff;font-weight:700;padding:0 7px}
 .c{font-size:16px;color:var(--a);margin:4px 0 0}#item .c{margin:0 0 10px}
 .st{display:inline-block;margin:12px 0 0;padding:3px 10px;font-weight:700;font-size:16px;background:#c4181f}.st.w1{background:#3a3a3a}
@@ -128,7 +130,7 @@ const visit=()=>{const x=Date.now(),v=x-st.t>18e5;if(v){st.base=st.shown;now.cle
 // 通路 ch-、快訊 fl-：第一次出現時不整批標「新」
 const isCh=n=>n.id.startsWith('ch-');
 const mark=n=>!st.base||/^(ch|fl)-/.test(n.id)&&!Object.keys(st.base).some(i=>i.startsWith(n.id.slice(0,3)))?'':!(n.id in st.base)?'新':n.rev>st.base[n.id]?'有變化':'',isRead=n=>st.read[n.id]>=n.rev;
-const hot=k=>N.concat(M,F).filter(n=>n.category===k&&mark(n)&&!isRead(n)).length;
+const hot=k=>N.concat(M,F).filter(n=>n.category===k&&(n.affects||isCh(n))&&mark(n)&&!isRead(n)).length;
 const tag=n=>mark(n)&&`<span class="n">${mark(n)}</span>`;
 const meta=(n,l)=>`<div class="m">${tag(n)}<span>${E(n.date)}</span><span class="${E(n.evidence[0])}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span><span>影響${E(n.affects)}</span>${!l&&n.alpha&&G[n.alpha.ring]?`<span class="q">${rings(n.alpha.ring)}alpha ${G[n.alpha.ring]}</span>`:!l&&n.alpha===null?'<span>alpha 沒有</span>':''}`;
 // 圖片只在看得到時才動，省電
@@ -141,11 +143,13 @@ const rings=(n,big)=>{const a=-.7,d=n===1?0:[0,0,19,31,43][n];return `<svg viewB
 const alpha=a=>a===null?'<div class="al no"><h3>alpha 線索 <span>沒有</span></h3></div>':a&&G[a.ring]?`<div class="al">${rings(a.ring,1)}<div><h3>alpha 線索 <span>${G[a.ring]}</span></h3><p>${E(a.clue)}</p></div>${a.path?.length?`<ol>${a.path.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`:''}<div><dl>${a.confirm?`<dt>成真</dt><dd>${E(a.confirm)}</dd>`:''}${a.wrong?`<dt>想錯</dt><dd>${E(a.wrong)}</dd>`:''}${a.basis?`<dt>依據</dt><dd>${E(a.basis)}</dd>`:''}</dl><small>待查證的假說，不是買賣建議</small></div></div>`:'';
 const link=s=>`<a href="${U(s[1])}" target="_blank" rel="noopener">${E(s[0])}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg></a>`;
 const day=t=>new Date(t).toLocaleDateString('sv',{timeZone:'Asia/Taipei'});
-// 快訊：每則一行，點了直接開來源；看過這個分頁就算已讀
-const flash=()=>{let p='';return F.map(n=>{const d=day(n.time),h=d!==p?`<h3>${+d.slice(5,7)}/${+d.slice(8)}</h3>`:'';p=d;
- return h+`<a class="fl" href="${U(n.source[1])}" target="_blank" rel="noopener"><time>${n.time.length>10?new Date(n.time).toLocaleTimeString('sv',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}):''}</time><div>${E(n.text)}<div class="m">${tag(n)}<span>影響${E(n.affects)}</span><span class="${E(n.evidence[0])}">證據 ${E(n.evidence)}</span><span>${E(n.source[0])}</span></div></div></a>`}).join('')||'<p class="none">沒有</p>'};
+// 快訊：有 affects 的是影響判斷的，放最上面，看過分頁就算已讀；其餘依 topic 收合，不算未讀
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,opened=new Set();
+const line=n=>{const d=day(n.time);return `<a class="fl" href="${U(n.source[1])}" target="_blank" rel="noopener"><time>${n.time.length>10&&d===day(D.updated)?new Date(n.time).toLocaleTimeString('sv',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}):md(d)}</time><div>${E(n.text)}<div class="m">${n.affects?`${tag(n)}<span>影響${E(n.affects)}</span>`:''}${n.evidence?`<span class="${E(n.evidence[0])}">證據 ${E(n.evidence)}</span>`:''}<span>${E(n.source[0])}</span></div></div></a>`};
+const flash=()=>{const k=F.filter(n=>n.affects),o=F.filter(n=>!n.affects),g=[...new Set((D.flash||[]).filter(n=>!n.affects).map(n=>n.topic))];
+ return `<h3>影響判斷</h3>${k.map(line).join('')||'<p class="none">沒有</p>'}${o.length?`<h3>其他新聞</h3>${o.some(n=>!n.evidence)?'<p class="hs">沒標證據的只看過標題</p>':''}${g.map(t=>{const a=o.filter(n=>n.topic===t);return `<details data-t="${E(t)}"${opened.has(t)?' open':''}><summary><b>${E(t)}</b><span>${a.length}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>${a.map(line).join('')}</details>`}).join('')}`:''}`};
 const draw=()=>{
- if(cat==='快訊'){F.forEach(n=>st.read[n.id]=1);save()}
+ if(cat==='快訊'){F.forEach(n=>{if(n.affects)st.read[n.id]=1});save()}
  tabs.innerHTML=tabs.innerHTML||T.map(()=>'<button></button>').join('');
  [...tabs.children].forEach((b,i)=>{const h=hot(T[i]);b.setAttribute('aria-pressed',T[i]===cat);b.innerHTML=T[i]+(h?`<i aria-label="${h} 則新的">${h}</i>`:'')});tabs.style.setProperty('--i',T.indexOf(cat));
  if(cat==='快訊'){list.innerHTML=`<section class="fs">${flash()}</section>`;return watch()}
@@ -153,8 +157,8 @@ const draw=()=>{
  const a=N.filter(n=>n.category===cat).sort((p,q)=>!!mark(q)-!!mark(p));
  list.innerHTML=`<section>${ban(cat)}${cat==='宏觀'?charts():''}${a.map(n=>{const o=isRead(n),z=o&&!mark(n)&&!now.has(n.id);return `<button data-id="${E(n.id)}" class="${o?'r':''}${z?' z':''}">${z?'':meta(n)+(o?'<span>已讀</span>':'')+'</div>'}<div class="t">${E(n.title)}</div>${mark(n)==='有變化'&&n.changed?`<div class="c">${E(n.changed)}</div>`:''}</button>`}).join('')||'<p class="none">沒有</p>'}</section>`;watch()};
 const when=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(D.updated)).map(x=>[x.type,x.value]));return `${p.month}/${p.day} ${p.hour}:${p.minute}`};
-const status=()=>{const h=Math.floor((Date.now()-new Date(D.updated))/36e5),c=(k,A=N)=>A.filter(n=>mark(n)===k).length,a=c('新'),b=c('有變化'),f=c('新',F);
- return h>=15?`<p class="st w1">已 ${h} 小時沒更新</p>`:!st.base?'':a||b||f?`<p class="st">${[a&&`新增 ${a}`,b&&`有變化 ${b}`,f&&`快訊 ${f}`].filter(Boolean).join('　')}</p>`:'<p class="st w1">沒有新變化</p>'};
+const status=()=>{const h=Math.floor((Date.now()-new Date(D.updated))/36e5),c=(k,A=N)=>A.filter(n=>mark(n)===k).length,a=c('新'),b=c('有變化'),f=c('新',F.filter(n=>n.affects)),o=c('新',F);
+ return h>=15?`<p class="st w1">已 ${h} 小時沒更新</p>`:!st.base?'':a||b||f?`<p class="st">${[a&&`新增 ${a}`,b&&`有變化 ${b}`,f&&`快訊 ${f}`].filter(Boolean).join('　')}</p>`:`<p class="st w1">沒有${o?'影響判斷的':''}新變化</p>`};
 // 今日結論：brief 為 null＝今天沒有改變判斷的事；沒這欄就不顯示
 const brief=b=>b===undefined?'':b===null?'<div class="w br"><p>今天沒有改變判斷的事</p></div>':`<div class="w br"><dl><dt>變了</dt><dd>${E(b.change)}</dd><dt>${E(b.affects).replace('、','<br>')}</dt><dd>${E(b.judgement)}</dd><dt>接著看</dt><dd>${E(b.watch)}</dd></dl></div>`;
 const charts=()=>D.charts?.length?`<div class="cs"><div class="g">${(D.charts||[]).map(c=>{const m=Math.max(...c.bars.map(b=>b[2]))||1;return `<div><div class="v">${c.bars.map(b=>`<div>${E(b[1])}<i style="height:${Math.round(44*b[2]/m)}px"></i></div>`).join('')}</div><div class="y">${c.bars.map(b=>`<span>${E(b[0])}</span>`).join('')}</div><b>${E(c.name)}</b><span>${E(c.note)}</span></div>`}).join('')}</div></div>`:'';
@@ -220,6 +224,7 @@ gate.addEventListener('submit',async e=>{e.preventDefault();$('msg').textContent
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').value);$('cm').textContent='已複製'}catch{$('code').select();$('cm').textContent='請手動複製'}});
 $('retry').addEventListener('click',load);
 list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=b.dataset.id;inside=true;show(j);location.hash=j});
+list.addEventListener('toggle',e=>{const t=e.target.dataset.t;if(t)e.target.open?opened.add(t):opened.delete(t)},true);
 item.addEventListener('click',e=>{if(!e.target.closest('#back'))return;show(null);if(inside){inside=false;history.back()}else location.replace('#')});
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=T[[...tabs.children].indexOf(b)];draw();play(list,'swap',400);const p=$('head').offsetHeight;if(scrollY>p)scrollTo(0,p)});
 addEventListener('hashchange',route);
