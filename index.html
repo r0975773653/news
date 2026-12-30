@@ -13,8 +13,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:-3px}
 .w{max-width:680px;margin:auto;padding-inline:16px}
 header{background:#0b0b0b;color:#fff}
-.pic{position:relative;height:222px;padding-top:14px;overflow:hidden;isolation:isolate}
-.pic::before{content:"";position:absolute;z-index:-2;right:0;bottom:0;height:166px;aspect-ratio:16/9;background:linear-gradient(90deg,#0b0b0b,#0b0b0b00 45%),url(cover.webp) center/cover;transform-origin:80% 70%}
+.pic{position:relative;height:196px;padding-top:14px;overflow:hidden;isolation:isolate}
+.pic::before{content:"";position:absolute;z-index:-2;right:0;bottom:0;height:146px;aspect-ratio:16/9;background:linear-gradient(90deg,#0b0b0b,#0b0b0b00 45%),url(cover.webp) center/cover;transform-origin:80% 70%}
 .pic::after{content:"";position:absolute;inset:auto 0 0;height:44px;z-index:-1;background:linear-gradient(#0b0b0b00,#0b0b0b)}
 .d{font-size:14px;color:#c7c7c7}
 h1{font:900 clamp(27px,7.6vw,38px)/1.24 "Noto Serif TC",serif;margin:2px 0 0;text-shadow:0 1px 10px #000}
@@ -58,6 +58,9 @@ nav button{position:relative;padding-top:6px}
 .k.channels::before{background-size:auto 134%}.k.channels::after{background:linear-gradient(90deg,#0b0b0b 30%,#0b0b0b00 66%)}
 .ch h3{margin:24px 0 0}.ch .m b{color:var(--ink);font-size:16px}
 .cd{margin:22px 0 0;display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px 0}.cd dt{color:var(--mut)}.cd dd{margin:0}#item .st{color:#fff}
+.br{padding-block:2px 18px}.br p{margin:0;font-size:20px;font-weight:700}
+.br dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;font-size:17px;line-height:1.5}.br dt{color:#ff7b7b;font-weight:700;max-width:4.2em}.br dd{margin:0}
+.cs{background:#0b0b0b;color:#fff;margin:0 -16px;padding:0 16px}
 .none{color:var(--mut);padding:18px 0;margin:0}
 .top{position:sticky;top:0;background:#0b0b0b;color:#fff;z-index:1}
 .top button{min-height:50px;padding-inline-end:20px;font-weight:500;display:flex;align-items:center;gap:8px}
@@ -83,6 +86,7 @@ article p,ul{margin:0}ul{padding-left:1.15em}li+li{margin-top:8px}li::marker{col
 .pic::before,.k::before{animation:drift 9s ease-in-out infinite alternate paused;will-change:transform}
 .on::before{animation-play-state:running}
 .first .v i{transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) backwards}.first .v div+div i{animation-delay:.25s}
+.first .br{animation:up .6s .2s ease-out backwards}
 .first h1,.first .d{animation:up .6s ease-out backwards}.first h1{animation-delay:.08s}
 .first #list section{animation:up .6s .3s ease-out backwards}
 .swap section{animation:up .3s ease-out}
@@ -147,11 +151,14 @@ const draw=()=>{
  if(cat==='快訊'){list.innerHTML=`<section class="fs">${flash()}</section>`;return watch()}
  if(cat==='通路'){list.innerHTML=ban(cat)+(['你自己看','Claude 代看'].map(b=>M.some(n=>n.by===b)?`<section class="ch"><h3>${b}</h3>${M.filter(n=>n.by===b).map(n=>`<button data-id="${E(n.id)}"><div class="m">${tag(n)}<b>${E(n.name)}</b>${n.ask?`<span class="n">等你：${E(n.ask)}</span>`:''}</div><div class="t">${E(n.line)}</div></button>`).join('')}</section>`:'').join('')||'<p class="none">沒有</p>');return watch()}
  const a=N.filter(n=>n.category===cat).sort((p,q)=>!!mark(q)-!!mark(p));
- list.innerHTML=`<section>${ban(cat)}${a.map(n=>{const o=isRead(n),z=o&&!mark(n)&&!now.has(n.id);return `<button data-id="${E(n.id)}" class="${o?'r':''}${z?' z':''}">${z?'':meta(n)+(o?'<span>已讀</span>':'')+'</div>'}<div class="t">${E(n.title)}</div>${mark(n)==='有變化'&&n.changed?`<div class="c">${E(n.changed)}</div>`:''}</button>`}).join('')||'<p class="none">沒有</p>'}</section>`;watch()};
+ list.innerHTML=`<section>${ban(cat)}${cat==='宏觀'?charts():''}${a.map(n=>{const o=isRead(n),z=o&&!mark(n)&&!now.has(n.id);return `<button data-id="${E(n.id)}" class="${o?'r':''}${z?' z':''}">${z?'':meta(n)+(o?'<span>已讀</span>':'')+'</div>'}<div class="t">${E(n.title)}</div>${mark(n)==='有變化'&&n.changed?`<div class="c">${E(n.changed)}</div>`:''}</button>`}).join('')||'<p class="none">沒有</p>'}</section>`;watch()};
 const when=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(D.updated)).map(x=>[x.type,x.value]));return `${p.month}/${p.day} ${p.hour}:${p.minute}`};
 const status=()=>{const h=Math.floor((Date.now()-new Date(D.updated))/36e5),c=(k,A=N)=>A.filter(n=>mark(n)===k).length,a=c('新'),b=c('有變化'),f=c('新',F);
  return h>=12?`<p class="st w1">已 ${h} 小時沒更新</p>`:!st.base?'':a||b||f?`<p class="st">${[a&&`新增 ${a}`,b&&`有變化 ${b}`,f&&`快訊 ${f}`].filter(Boolean).join('　')}</p>`:'<p class="st w1">沒有新變化</p>'};
-const head=()=>{$('head').innerHTML=`<div class="w pic"><div class="d">${when()} 更新</div><h1>${D.headline.map(E).join('<br>')}</h1>${status()}</div><div class="w"><div class="g">${(D.charts||[]).map(c=>{const m=Math.max(...c.bars.map(b=>b[2]))||1;return `<div><div class="v">${c.bars.map(b=>`<div>${E(b[1])}<i style="height:${Math.round(44*b[2]/m)}px"></i></div>`).join('')}</div><div class="y">${c.bars.map(b=>`<span>${E(b[0])}</span>`).join('')}</div><b>${E(c.name)}</b><span>${E(c.note)}</span></div>`}).join('')}</div></div>`};
+// 今日結論：brief 為 null＝今天沒有改變判斷的事；沒這欄就不顯示
+const brief=b=>b===undefined?'':b===null?'<div class="w br"><p>今天沒有改變判斷的事</p></div>':`<div class="w br"><dl><dt>變了</dt><dd>${E(b.change)}</dd><dt>${E(b.affects).replace('、','<br>')}</dt><dd>${E(b.judgement)}</dd><dt>接著看</dt><dd>${E(b.watch)}</dd></dl></div>`;
+const charts=()=>D.charts?.length?`<div class="cs"><div class="g">${(D.charts||[]).map(c=>{const m=Math.max(...c.bars.map(b=>b[2]))||1;return `<div><div class="v">${c.bars.map(b=>`<div>${E(b[1])}<i style="height:${Math.round(44*b[2]/m)}px"></i></div>`).join('')}</div><div class="y">${c.bars.map(b=>`<span>${E(b[0])}</span>`).join('')}</div><b>${E(c.name)}</b><span>${E(c.note)}</span></div>`}).join('')}</div></div>`:'';
+const head=()=>{$('head').innerHTML=`<div class="w pic"><div class="d">${when()} 更新</div><h1>${D.headline.map(E).join('<br>')}</h1>${status()}</div>${brief(D.brief)}`};
 const row=(k,v)=>v?`<dt>${k}</dt><dd>${E(v)}</dd>`:'';
 const chan=n=>`<article class="w">${ban('通路')}<div class="m">${tag(n)}<span>${E(n.by)}</span></div><h1 tabindex="-1">${E(n.name)}</h1>${mark(n)==='有變化'&&n.changed?`<p class="c">${E(n.changed)}</p>`:''}<p class="i">${E(n.line)}</p>${n.ask?`<p class="st">等你：${E(n.ask)}</p>`:''}
 <dl class="cd">${row('需求',n.need)}${row('看',n.see)}${row('不看',n.skip)}${row('時機',n.when)}${row('現狀',n.now)}</dl>${n.advice?`<div class="o"><h3>建議</h3><p>${E(n.advice)}</p></div>`:''}</article>`;
