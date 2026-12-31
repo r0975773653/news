@@ -60,8 +60,10 @@ summary{display:flex;align-items:center;gap:8px;min-height:54px;border-bottom:1p
 .k.channels::before{background-size:auto 134%}.k.channels::after{background:linear-gradient(90deg,#0b0b0b 30%,#0b0b0b00 66%)}
 .ch h3{margin:24px 0 0}.ch .m b{color:var(--ink);font-size:16px}
 .cd{margin:22px 0 0;display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px 0}.cd dt{color:var(--mut)}.cd dd{margin:0}#item .st{color:#fff}
-.br{padding-block:2px 18px}.br p{margin:0;font-size:20px;font-weight:700}
-.br dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;font-size:17px;line-height:1.5}.br dt{color:#ff7b7b;font-weight:700;max-width:4.2em}.br dd{margin:0}
+.br{padding-block:2px 18px}.br p{margin:0 0 12px;font-size:20px;font-weight:700}
+.br h2{margin:0;font-size:16px;line-height:1.5;color:#ff7b7b}.br ul{list-style:none;margin:4px 0 14px;padding:0}.br li{margin:0!important;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:7px 0;border-bottom:1px solid #3a3a3a;line-height:1.5}.br span{margin-inline-start:auto;font-size:14px;color:#c7c7c7}.br span b{font-size:17px;color:#fff;margin-inline-end:4px}
+.im{font-size:16px;line-height:1.55;margin-top:4px}.r .im,.r .jd dd{color:var(--mut)}
+.jd{margin:10px 0 0;padding:10px 12px;background:var(--soft);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;line-height:1.5}.jd dt{color:var(--mut)}.jd dd{margin:0;font-weight:500}#item .jd{margin-top:16px}
 .cs{background:#0b0b0b;color:#fff;margin:0 -16px;padding:0 16px}
 .none{color:var(--mut);padding:18px 0;margin:0}
 .top{position:sticky;top:0;background:#0b0b0b;color:#fff;z-index:1}
@@ -132,7 +134,7 @@ const isCh=n=>n.id.startsWith('ch-');
 const mark=n=>!st.base||/^(ch|fl)-/.test(n.id)&&!Object.keys(st.base).some(i=>i.startsWith(n.id.slice(0,3)))?'':!(n.id in st.base)?'新':n.rev>st.base[n.id]?'有變化':'',isRead=n=>st.read[n.id]>=n.rev;
 const hot=k=>N.concat(M,F).filter(n=>n.category===k&&(n.affects||isCh(n))&&mark(n)&&!isRead(n)).length;
 const tag=n=>mark(n)&&`<span class="n">${mark(n)}</span>`;
-const meta=(n,l)=>`<div class="m">${tag(n)}<span>${E(n.date)}</span><span class="${E(n.evidence[0])}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span><span>影響${E(n.affects)}</span>${!l&&n.alpha&&G[n.alpha.ring]?`<span class="q">${rings(n.alpha.ring)}alpha ${G[n.alpha.ring]}</span>`:!l&&n.alpha===null?'<span>alpha 沒有</span>':''}`;
+const meta=(n,l)=>`<div class="m">${tag(n)}<span>${E(n.date)}</span><span class="${E(n.evidence[0])}">證據 ${E(n.evidence)}${l?'　'+(L[n.evidence]||''):''}</span>${n.market?(l?`<span>給${E(n.affects.split('・')[0])}</span>`:''):`<span>影響${E(n.affects)}</span>`}${!l&&n.alpha&&G[n.alpha.ring]?`<span class="q">${rings(n.alpha.ring)}alpha ${G[n.alpha.ring]}</span>`:!l&&n.alpha===null?'<span>alpha 沒有</span>':''}`;
 // 圖片只在看得到時才動，省電
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)));
 const watch=()=>{io.disconnect();document.querySelectorAll('.k,.pic').forEach(e=>io.observe(e))};
@@ -155,14 +157,16 @@ const draw=()=>{
  if(cat==='快訊'){list.innerHTML=`<section class="fs">${flash()}</section>`;return watch()}
  if(cat==='通路'){list.innerHTML=ban(cat)+(['你自己看','Claude 代看'].map(b=>M.some(n=>n.by===b)?`<section class="ch"><h3>${b}</h3>${M.filter(n=>n.by===b).map(n=>`<button data-id="${E(n.id)}"><div class="m">${tag(n)}<b>${E(n.name)}</b>${n.ask?`<span class="n">等你：${E(n.ask)}</span>`:''}</div><div class="t">${E(n.line)}</div></button>`).join('')}</section>`:'').join('')||'<p class="none">沒有</p>');return watch()}
  const a=N.filter(n=>n.category===cat).sort((p,q)=>!!mark(q)-!!mark(p));
- list.innerHTML=`<section>${ban(cat)}${cat==='宏觀'?charts():''}${a.map(n=>{const o=isRead(n),z=o&&!mark(n)&&!now.has(n.id);return `<button data-id="${E(n.id)}" class="${o?'r':''}${z?' z':''}">${z?'':meta(n)+(o?'<span>已讀</span>':'')+'</div>'}<div class="t">${E(n.title)}</div>${mark(n)==='有變化'&&n.changed?`<div class="c">${E(n.changed)}</div>`:''}</button>`}).join('')||'<p class="none">沒有</p>'}</section>`;watch()};
+ list.innerHTML=`<section>${ban(cat)}${cat==='宏觀'?charts():''}${a.map(n=>{const o=isRead(n),z=o&&!mark(n)&&!now.has(n.id);return `<button data-id="${E(n.id)}" class="${o?'r':''}${z?' z':''}">${z?'':meta(n)+(o?'<span>已讀</span>':'')+'</div>'}<div class="t">${E(n.title)}</div>${mark(n)==='有變化'&&n.changed?`<div class="c">${E(n.changed)}</div>`:''}${z?'':`<div class="im">${E(n.impact)}</div>${judge(n)}`}</button>`}).join('')||'<p class="none">沒有</p>'}</section>`;watch()};
 const when=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(D.updated)).map(x=>[x.type,x.value]));return `${p.month}/${p.day} ${p.hour}:${p.minute}`};
 const status=()=>{const h=Math.floor((Date.now()-new Date(D.updated))/36e5),c=(k,A=N)=>A.filter(n=>mark(n)===k).length,a=c('新'),b=c('有變化'),f=c('新',F.filter(n=>n.affects)),o=c('新',F);
  return h>=15?`<p class="st w1">已 ${h} 小時沒更新</p>`:!st.base?'':a||b||f?`<p class="st">${[a&&`新增 ${a}`,b&&`有變化 ${b}`,f&&`快訊 ${f}`].filter(Boolean).join('　')}</p>`:`<p class="st w1">沒有${o?'影響判斷的':''}新變化</p>`};
-// 今日結論：brief 為 null＝今天沒有改變判斷的事；沒這欄就不顯示
-const brief=b=>b===undefined?'':b===null?'<div class="w br"><p>今天沒有改變判斷的事</p></div>':`<div class="w br"><dl><dt>變了</dt><dd>${E(b.change)}</dd><dt>${E(b.affects).replace('、','<br>')}</dt><dd>${E(b.judgement)}</dd><dt>接著看</dt><dd>${E(b.watch)}</dd></dl></div>`;
+// 今日結論：tally 是 build.py 由全部精選算出的 [判斷, 方向, 則數]；brief 為 null＝今天沒有改變判斷的事
+const brief=(b,t=[])=>b===undefined?'':`<div class="w br">${b===null?'<p>今天沒有改變判斷的事</p>':''}${t.length?`<h2>目前 ${t.length} 條判斷被影響</h2><ul>${t.map(x=>`<li><b>${E(x[0])}</b><span><b>${E(x[1])}</b> ${E(x[2])}</span></li>`).join('')}</ul>`:''}${b?`<h2>接著看</h2><div>${E(b.watch)}</div>`:''}</div>`;
+// 每則：影響判斷、市場預估、策略回覆
+const judge=n=>n.market?`<dl class="jd"><dt>影響判斷</dt><dd>${(n.judge||[]).map(x=>`${E(x[0])}，${E(x[1])}`).join('<br>')||'不在判斷清單'}</dd><dt>市場預估</dt><dd>${E(n.market)}</dd>${n.reply?`<dt>策略回覆</dt><dd>${E(n.reply)}</dd>`:''}</dl>`:'';
 const charts=()=>D.charts?.length?`<div class="cs"><div class="g">${(D.charts||[]).map(c=>{const m=Math.max(...c.bars.map(b=>b[2]))||1;return `<div><div class="v">${c.bars.map(b=>`<div>${E(b[1])}<i style="height:${Math.round(44*b[2]/m)}px"></i></div>`).join('')}</div><div class="y">${c.bars.map(b=>`<span>${E(b[0])}</span>`).join('')}</div><b>${E(c.name)}</b><span>${E(c.note)}</span></div>`}).join('')}</div></div>`:'';
-const head=()=>{$('head').innerHTML=`<div class="w pic"><div class="d">${when()} 更新</div><h1>${D.headline.map(E).join('<br>')}</h1>${status()}</div>${brief(D.brief)}`};
+const head=()=>{$('head').innerHTML=`<div class="w pic"><div class="d">${when()} 更新</div><h1>${D.headline.map(E).join('<br>')}</h1>${status()}</div>${brief(D.brief,D.tally)}`};
 const row=(k,v)=>v?`<dt>${k}</dt><dd>${E(v)}</dd>`:'';
 const chan=n=>`<article class="w">${ban('通路')}<div class="m">${tag(n)}<span>${E(n.by)}</span></div><h1 tabindex="-1">${E(n.name)}</h1>${mark(n)==='有變化'&&n.changed?`<p class="c">${E(n.changed)}</p>`:''}<p class="i">${E(n.line)}</p>${n.ask?`<p class="st">等你：${E(n.ask)}</p>`:''}
 <dl class="cd">${row('需求',n.need)}${row('看',n.see)}${row('不看',n.skip)}${row('時機',n.when)}${row('現狀',n.now)}</dl>${n.advice?`<div class="o"><h3>建議</h3><p>${E(n.advice)}</p></div>`:''}</article>`;
@@ -174,7 +178,7 @@ const show=j=>{ // j 是 id，null 是清單
  const n=N.concat(M).find(n=>n.id===j);
  st.read[j]=n.rev;now.add(j);save();
  item.innerHTML=`<div class="top"><div class="w"><button id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>返回</button></div></div>
-${isCh(n)?chan(n):`<article class="w">${ban(n.category)}${meta(n,1)}</div><h1 tabindex="-1">${E(n.title)}</h1>${mark(n)==='有變化'&&n.changed?`<p class="c">${E(n.changed)}</p>`:''}<p class="i">${E(n.impact)}</p>${alpha(n.alpha)}
+${isCh(n)?chan(n):`<article class="w">${ban(n.category)}${meta(n,1)}</div><h1 tabindex="-1">${E(n.title)}</h1>${mark(n)==='有變化'&&n.changed?`<p class="c">${E(n.changed)}</p>`:''}<p class="i">${E(n.impact)}</p>${judge(n)}${alpha(n.alpha)}
 <h3>事實</h3><ul>${n.facts.map(x=>`<li>${E(x)}</li>`).join('')}</ul>
 <div class="o"><h3>${n.category==='反方'?'另一面':'反方'}</h3><p>${E(n.counter)}</p></div>
 <h3>接著看</h3><p>${E(n.next)}</p>
